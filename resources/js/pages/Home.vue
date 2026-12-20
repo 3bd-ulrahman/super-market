@@ -30,6 +30,7 @@ defineProps<{
                     :key="product.id"
                     :product="product"
                     :index="index"
+                    :compact="false"
                 />
             </div>
 

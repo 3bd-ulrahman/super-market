@@ -1,14 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Plus } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatPrice } from '@/lib/format';
 import type { Product } from '@/types';
 
-const props = defineProps<{
-    product: Product;
-    index: number;
-}>();
+const props = withDefaults(
+    defineProps<{
+        product: Product;
+        index: number;
+        badge?: 'discount' | 'new' | null;
+        compact?: boolean;
+    }>(),
+    {
+        badge: null,
+        compact: false,
+    },
+);
 
 const backgrounds = [
     'var(--color-pastel-cream)',
@@ -30,6 +39,18 @@ const emojis: Record<string, string> = {
     'orange-juice': '🧃',
     eggs: '🥚',
 };
+
+const resolvedBadge = computed(() => {
+    if (props.badge) {
+        return props.badge;
+    }
+
+    return props.index % 2 === 0 ? 'discount' : 'new';
+});
+
+const badgeLabel = computed(() =>
+    resolvedBadge.value === 'discount' ? 'خصم' : 'جديد',
+);
 </script>
 
 <template>
@@ -42,9 +63,9 @@ const emojis: Record<string, string> = {
                 backgroundColor: backgrounds[index % backgrounds.length],
             }"
         >
-            <Badge variant="accent" class="absolute end-3 top-3"
-                >خصم جديد</Badge
-            >
+            <Badge variant="accent" class="absolute end-3 top-3">{{
+                badgeLabel
+            }}</Badge>
             <img
                 v-if="product.image"
                 :src="product.image"
@@ -74,11 +95,15 @@ const emojis: Record<string, string> = {
                 </span>
                 <Button
                     type="button"
-                    class="h-9 shrink-0 px-3 text-xs"
+                    :class="
+                        compact
+                            ? 'size-9 shrink-0 rounded-full p-0'
+                            : 'h-9 shrink-0 px-3 text-xs'
+                    "
                     :aria-label="`أضف ${product.name} إلى السلة`"
                 >
                     <Plus class="size-4" />
-                    <span class="lg:hidden">أضف</span>
+                    <span v-if="!compact" class="hidden sm:inline">أضف</span>
                 </Button>
             </div>
         </div>
