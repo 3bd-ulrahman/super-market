@@ -15,7 +15,7 @@ class ProductController extends Controller
     /**
      * Display the products listing page.
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $categorySlug = $request->string('category')->toString();
         $search = $request->string('q')->toString();
@@ -38,9 +38,11 @@ class ProductController extends Controller
             });
         }
 
-        $paginator = $productsQuery
-            ->paginate(8)
-            ->withQueryString();
+        $products = ProductResource::collection(
+            $productsQuery
+                ->paginate(8)
+                ->withQueryString(),
+        );
 
         $categories = CategoryResource::collection(
             Category::query()
@@ -50,19 +52,7 @@ class ProductController extends Controller
         )->resolve();
 
         return Inertia::render('Products', [
-            'products' => [
-                'data' => ProductResource::collection($paginator->items())->resolve(),
-                'meta' => [
-                    'current_page' => $paginator->currentPage(),
-                    'last_page' => $paginator->lastPage(),
-                    'per_page' => $paginator->perPage(),
-                    'total' => $paginator->total(),
-                ],
-                'links' => [
-                    'next' => $paginator->nextPageUrl(),
-                    'prev' => $paginator->previousPageUrl(),
-                ],
-            ],
+            'products' => $products,
             'categories' => $categories,
             'filters' => [
                 'category' => $categorySlug !== '' ? $categorySlug : 'all',

@@ -39,6 +39,27 @@ test('products page can be rendered', function (): void {
     );
 });
 
+test('products page paginates the product resource collection', function (): void {
+    $category = Category::factory()->create();
+
+    Product::factory()
+        ->for($category)
+        ->count(9)
+        ->create();
+
+    $response = $this->get('/products');
+
+    $response->assertSuccessful();
+    $response->assertInertia(fn (Assert $page): Assert => $page
+        ->component('Products')
+        ->has('products.data', 8)
+        ->where('products.meta.current_page', 1)
+        ->where('products.meta.last_page', 2)
+        ->where('products.meta.total', 9)
+        ->where('products.links.next', fn ($url): bool => is_string($url) && str_contains($url, 'page=2'))
+    );
+});
+
 test('products page can be filtered by category and search', function (): void {
     $vegetables = Category::factory()->create([
         'name' => 'خضار وفاكهة',

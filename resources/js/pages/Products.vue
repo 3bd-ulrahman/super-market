@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ChevronRight, Home, LayoutGrid, ShoppingCart, User } from 'lucide-vue-next';
+import {
+    ChevronRight,
+    Home,
+    LayoutGrid,
+    ShoppingCart,
+    User,
+} from 'lucide-vue-next';
 import ProductCard from '@/components/home/ProductCard.vue';
 import StorefrontLayout from '@/components/layout/StorefrontLayout.vue';
 import { Button } from '@/components/ui/button';
@@ -141,7 +147,9 @@ function loadMore(): void {
                         <span>المنتجات</span>
                     </nav>
 
-                    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+                    <div
+                        class="mt-4 flex flex-wrap items-end justify-between gap-4"
+                    >
                         <div>
                             <h1 class="text-4xl font-extrabold text-ink">
                                 كل المنتجات
@@ -223,7 +231,9 @@ function loadMore(): void {
                 </div>
 
                 <!-- Mobile count + sort -->
-                <div class="mt-4 flex items-center justify-between gap-3 lg:hidden">
+                <div
+                    class="mt-4 flex items-center justify-between gap-3 lg:hidden"
+                >
                     <p class="text-sm font-semibold text-muted-foreground">
                         {{ formatNumber(products.meta.total) }} منتجات
                     </p>
@@ -288,7 +298,7 @@ function loadMore(): void {
 
             <!-- Mobile bottom nav -->
             <nav
-                class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur lg:hidden"
+                class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur lg:hidden"
                 aria-label="التنقل السفلي"
             >
                 <div class="mx-auto grid max-w-md grid-cols-4 gap-1">
