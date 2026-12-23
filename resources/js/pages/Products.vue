@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, InfiniteScroll, Link, router } from '@inertiajs/vue3';
 import {
+    ChevronLeft,
     ChevronRight,
     Home,
     LayoutGrid,
+    LoaderCircle,
     ShoppingCart,
     User,
 } from 'lucide-vue-next';
@@ -12,6 +14,7 @@ import ProductCard from '@/components/home/ProductCard.vue';
 import StorefrontLayout from '@/components/layout/StorefrontLayout.vue';
 import { Button } from '@/components/ui/button';
 import { formatNumber } from '@/lib/format';
+import { index as productsIndex } from '@/routes/products';
 import type { Category, Paginated, Product, ProductFilters } from '@/types';
 
 const props = defineProps<{
@@ -29,18 +32,9 @@ const sortOptions = [
 ] as const;
 
 const selectedSort = ref(props.filters.sort ?? 'popular');
-const items = ref<Product[]>([...props.products.data]);
-const nextPageUrl = ref(props.products.links.next);
-const loadingMore = ref(false);
-
-watch(
-    () => props.products,
-    (value) => {
-        items.value = [...value.data];
-        nextPageUrl.value = value.links.next;
-        loadingMore.value = false;
-    },
-);
+const productsGrid = ref<HTMLElement | null>(null);
+const infiniteScrollKey = ref(0);
+const loadError = ref(false);
 
 watch(
     () => props.filters.q,
@@ -49,14 +43,72 @@ watch(
     },
 );
 
+watch(
+    () => props.filters.sort,
+    (value) => {
+        selectedSort.value = value ?? 'popular';
+    },
+);
+
 const currentCategory = computed(() => props.filters.category || 'all');
 
+const infiniteScrollParams = {
+    onBefore: () => {
+        loadError.value = false;
+    },
+    onError: () => {
+        loadError.value = true;
+    },
+    onHttpException: () => {
+        loadError.value = true;
+    },
+    onNetworkError: () => {
+        loadError.value = true;
+    },
+};
+
+const paginationLinks = computed(() =>
+    props.products.meta.links.map((link) => {
+        const isPrevious = link.label.includes('Previous');
+        const isNext = link.label.includes('Next');
+        const isEllipsis = link.label === '...';
+        const label = link.label
+            .replaceAll('&laquo;', '')
+            .replaceAll('&raquo;', '')
+            .replace('Previous', 'السابق')
+            .replace('Next', 'التالي')
+            .trim();
+
+        return {
+            ...link,
+            label: isEllipsis ? '…' : label,
+            isPrevious,
+            isNext,
+            isEllipsis,
+        };
+    }),
+);
+
 function visitProducts(params: Record<string, string | undefined>): void {
-    router.get('/products', params, {
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
+    loadError.value = false;
+    infiniteScrollKey.value += 1;
+
+    router.get(
+        productsIndex.url({
+            query: {
+                category: params.category,
+                q: params.q,
+                sort: params.sort ?? selectedSort.value,
+            },
+        }),
+        {},
+        {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            reset: ['products'],
+        },
+    );
 }
 
 function selectCategory(slug: string): void {
@@ -74,26 +126,18 @@ function submitSearch(): void {
     });
 }
 
-function loadMore(): void {
-    if (!nextPageUrl.value || loadingMore.value) {
-        return;
-    }
-
-    loadingMore.value = true;
-
-    router.visit(nextPageUrl.value, {
-        preserveState: true,
-        preserveScroll: true,
-        only: ['products'],
-        onSuccess: (page) => {
-            const next = page.props.products as Paginated<Product>;
-            items.value = [...items.value, ...next.data];
-            nextPageUrl.value = next.links.next;
-        },
-        onFinish: () => {
-            loadingMore.value = false;
-        },
+function changeSort(): void {
+    visitProducts({
+        category:
+            currentCategory.value === 'all' ? undefined : currentCategory.value,
+        q: search.value || undefined,
+        sort: selectedSort.value,
     });
+}
+
+function scrollToProductsGrid(): void {
+    infiniteScrollKey.value += 1;
+    productsGrid.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 </script>
 
@@ -170,6 +214,7 @@ function loadMore(): void {
                                 v-model="selectedSort"
                                 class="h-11 rounded-xl border border-border bg-white px-4 text-sm font-semibold text-ink"
                                 aria-label="ترتيب حسب"
+                                @change="changeSort"
                             >
                                 <option
                                     v-for="option in sortOptions"
@@ -243,6 +288,7 @@ function loadMore(): void {
                             v-model="selectedSort"
                             class="h-10 rounded-xl border border-border bg-white px-3 text-sm font-semibold"
                             aria-label="ترتيب"
+                            @change="changeSort"
                         >
                             <option
                                 v-for="option in sortOptions"
@@ -256,43 +302,159 @@ function loadMore(): void {
                 </div>
 
                 <!-- Products grid -->
-                <section class="mt-5 lg:mt-6">
-                    <div
-                        v-if="items.length > 0"
-                        class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+                <section
+                    ref="productsGrid"
+                    class="mt-5 scroll-mt-48 lg:mt-6 lg:scroll-mt-24"
+                    aria-label="قائمة المنتجات"
+                >
+                    <InfiniteScroll
+                        :key="infiniteScrollKey"
+                        data="products"
+                        manual
+                        only-next
+                        preserve-url
+                        as="div"
+                        :params="infiniteScrollParams"
                     >
-                        <ProductCard
-                            v-for="(product, index) in items"
-                            :key="product.id"
-                            :product="product"
-                            :index="index"
-                            :compact="false"
-                        />
-                    </div>
-
-                    <div
-                        v-else
-                        class="rounded-3xl border border-dashed border-border bg-white/70 px-6 py-14 text-center"
-                    >
-                        <p class="text-base font-bold text-ink">
-                            لا توجد منتجات مطابقة
-                        </p>
-                        <p class="mt-1 text-sm text-muted-foreground">
-                            جرّب تغيير القسم أو كلمة البحث.
-                        </p>
-                    </div>
-
-                    <div v-if="nextPageUrl" class="mt-8 flex justify-center">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            class="h-12 min-w-40 rounded-xl px-8"
-                            :disabled="loadingMore"
-                            @click="loadMore"
+                        <div
+                            v-if="products.data.length > 0"
+                            class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
                         >
-                            {{ loadingMore ? 'جارٍ التحميل…' : 'عرض المزيد' }}
-                        </Button>
-                    </div>
+                            <ProductCard
+                                v-for="(product, index) in products.data"
+                                :key="product.id"
+                                :product="product"
+                                :index="
+                                    (products.meta.current_page - 1) *
+                                        products.meta.per_page +
+                                    index
+                                "
+                                :compact="false"
+                            />
+                        </div>
+
+                        <div
+                            v-else
+                            class="rounded-3xl border border-dashed border-border bg-white/70 px-6 py-14 text-center"
+                        >
+                            <p class="text-base font-bold text-ink">
+                                لا توجد منتجات مطابقة
+                            </p>
+                            <p class="mt-1 text-sm text-muted-foreground">
+                                جرّب تغيير القسم أو كلمة البحث.
+                            </p>
+                        </div>
+
+                        <template #next="{ loading, fetch, hasMore }">
+                            <div
+                                v-if="hasMore"
+                                class="mt-8 flex flex-col items-center justify-center md:hidden"
+                            >
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    class="h-12 min-w-40 rounded-xl px-8"
+                                    :disabled="loading"
+                                    @click="fetch"
+                                >
+                                    <LoaderCircle
+                                        v-if="loading"
+                                        class="size-4 animate-spin"
+                                    />
+                                    <span>
+                                        {{
+                                            loading
+                                                ? 'جارٍ التحميل…'
+                                                : loadError
+                                                  ? 'إعادة المحاولة'
+                                                  : 'عرض المزيد'
+                                        }}
+                                    </span>
+                                </Button>
+                                <p
+                                    v-if="loadError"
+                                    class="mt-2 text-sm text-destructive"
+                                >
+                                    تعذّر تحميل المزيد، حاول مرة أخرى.
+                                </p>
+                            </div>
+                        </template>
+                    </InfiniteScroll>
+
+                    <nav
+                        v-if="products.meta.last_page > 1"
+                        class="mt-10 hidden items-center justify-center gap-2 sm:gap-3 md:flex"
+                        aria-label="التنقل بين الصفحات"
+                    >
+                        <template
+                            v-for="(link, index) in paginationLinks"
+                            :key="`${link.label}-${index}`"
+                        >
+                            <span
+                                v-if="link.isEllipsis"
+                                class="px-1 text-base font-semibold text-muted-foreground sm:px-2"
+                                aria-hidden="true"
+                            >
+                                …
+                            </span>
+
+                            <span
+                                v-else-if="link.url === null"
+                                :class="[
+                                    'inline-flex h-11 items-center rounded-xl border border-border/70 px-3 text-sm font-semibold text-muted-foreground/50 sm:px-4',
+                                    link.isPrevious || link.isNext
+                                        ? 'gap-2'
+                                        : 'min-w-11 justify-center px-0',
+                                ]"
+                                :aria-disabled="true"
+                            >
+                                <ChevronRight
+                                    v-if="link.isPrevious"
+                                    class="size-4"
+                                />
+                                <span>{{ link.label }}</span>
+                                <ChevronLeft
+                                    v-if="link.isNext"
+                                    class="size-4"
+                                />
+                            </span>
+
+                            <Link
+                                v-else
+                                :href="link.url"
+                                preserve-scroll
+                                preserve-state
+                                :on-success="scrollToProductsGrid"
+                                :aria-current="link.active ? 'page' : undefined"
+                                :aria-label="
+                                    link.isPrevious
+                                        ? 'الصفحة السابقة'
+                                        : link.isNext
+                                          ? 'الصفحة التالية'
+                                          : `الصفحة ${link.label}`
+                                "
+                                :class="[
+                                    'inline-flex h-11 items-center rounded-xl border text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:outline-none',
+                                    link.active
+                                        ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                                        : 'border-border bg-white text-ink hover:border-primary/30 hover:bg-primary/5',
+                                    link.isPrevious || link.isNext
+                                        ? 'gap-2 px-3 sm:px-4'
+                                        : 'min-w-11 justify-center px-0',
+                                ]"
+                            >
+                                <ChevronRight
+                                    v-if="link.isPrevious"
+                                    class="size-4"
+                                />
+                                <span>{{ link.label }}</span>
+                                <ChevronLeft
+                                    v-if="link.isNext"
+                                    class="size-4"
+                                />
+                            </Link>
+                        </template>
+                    </nav>
                 </section>
             </div>
 
