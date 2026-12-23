@@ -19,6 +19,10 @@ class ProductController extends Controller
     {
         $categorySlug = $request->string('category')->toString();
         $search = $request->string('q')->toString();
+        $sort = $request->string('sort')->toString();
+        $sort = in_array($sort, ['popular', 'price_asc', 'price_desc', 'latest'], true)
+            ? $sort
+            : 'popular';
 
         $productsQuery = Product::query()
             ->with(['category:id,name,slug', 'media'])
@@ -38,10 +42,12 @@ class ProductController extends Controller
             });
         }
 
-        $products = ProductResource::collection(
-            $productsQuery
-                ->paginate(8)
-                ->withQueryString(),
+        $products = Inertia::scroll(
+            ProductResource::collection(
+                $productsQuery
+                    ->paginate(12)
+                    ->withQueryString(),
+            ),
         );
 
         $categories = CategoryResource::collection(
@@ -57,7 +63,7 @@ class ProductController extends Controller
             'filters' => [
                 'category' => $categorySlug !== '' ? $categorySlug : 'all',
                 'q' => $search,
-                'sort' => 'popular',
+                'sort' => $sort,
             ],
         ]);
     }
