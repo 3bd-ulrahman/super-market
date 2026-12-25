@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ChevronDown, Leaf, MapPin, User } from 'lucide-vue-next';
+import { ChevronDown, Leaf, MapPin, Package, User } from 'lucide-vue-next';
 import CartButton from '@/components/layout/CartButton.vue';
 import SearchBar from '@/components/layout/SearchBar.vue';
 import { Button } from '@/components/ui/button';
+import { index as productsIndex } from '@/routes/products';
 
 withDefaults(
     defineProps<{
@@ -85,16 +86,15 @@ withDefaults(
             </div>
 
             <nav class="flex shrink-0 items-center gap-2">
-                <Button variant="ghost" class="h-11 rounded-xl px-3">
-                    <MapPin class="size-5 text-primary" />
+                <Button
+                    :as="Link"
+                    :href="productsIndex.url()"
+                    variant="ghost"
+                    class="h-11 rounded-xl px-3"
+                >
+                    <Package class="size-5 text-primary" />
                     <span class="flex flex-col items-start leading-tight">
-                        <span
-                            class="text-[10px] font-medium text-muted-foreground"
-                            >التوصيل إلى</span
-                        >
-                        <span class="text-xs font-bold text-ink"
-                            >الدقي، الجيزة</span
-                        >
+                        المنتجات
                     </span>
                 </Button>
                 <Button variant="ghost" class="h-11 rounded-xl">

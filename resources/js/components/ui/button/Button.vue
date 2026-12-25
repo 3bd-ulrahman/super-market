@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue';
+import type { Component, HTMLAttributes } from 'vue';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
@@ -36,7 +36,7 @@ const props = withDefaults(
     defineProps<{
         variant?: ButtonVariants['variant'];
         size?: ButtonVariants['size'];
-        as?: string;
+        as?: string | Component;
         class?: HTMLAttributes['class'];
     }>(),
     {
