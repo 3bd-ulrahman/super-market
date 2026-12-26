@@ -4,13 +4,10 @@ import { Head, InfiniteScroll, Link, router } from '@inertiajs/vue3';
 import {
     ChevronLeft,
     ChevronRight,
-    Home,
-    LayoutGrid,
     LoaderCircle,
-    ShoppingCart,
-    User,
 } from 'lucide-vue-next';
 import ProductCard from '@/components/home/ProductCard.vue';
+import MobileBottomNav from '@/components/layout/MobileBottomNav.vue';
 import StorefrontLayout from '@/components/layout/StorefrontLayout.vue';
 import { Button } from '@/components/ui/button';
 import { formatNumber } from '@/lib/format';
@@ -458,42 +455,7 @@ function scrollToProductsGrid(): void {
                 </section>
             </div>
 
-            <!-- Mobile bottom nav -->
-            <nav
-                class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-2 pt-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur lg:hidden"
-                aria-label="التنقل السفلي"
-            >
-                <div class="mx-auto grid max-w-md grid-cols-4 gap-1">
-                    <Link
-                        href="/"
-                        class="flex flex-col items-center gap-1 rounded-xl py-2 text-xs font-semibold text-muted-foreground"
-                    >
-                        <Home class="size-5" />
-                        <span>الرئيسية</span>
-                    </Link>
-                    <Link
-                        href="/products"
-                        class="flex flex-col items-center gap-1 rounded-xl bg-primary/10 py-2 text-xs font-bold text-primary"
-                    >
-                        <LayoutGrid class="size-5" />
-                        <span>الأقسام</span>
-                    </Link>
-                    <button
-                        type="button"
-                        class="flex flex-col items-center gap-1 rounded-xl py-2 text-xs font-semibold text-muted-foreground"
-                    >
-                        <ShoppingCart class="size-5" />
-                        <span>السلة</span>
-                    </button>
-                    <button
-                        type="button"
-                        class="flex flex-col items-center gap-1 rounded-xl py-2 text-xs font-semibold text-muted-foreground"
-                    >
-                        <User class="size-5" />
-                        <span>حسابي</span>
-                    </button>
-                </div>
-            </nav>
+            <MobileBottomNav active="products" />
         </div>
     </StorefrontLayout>
 </template>

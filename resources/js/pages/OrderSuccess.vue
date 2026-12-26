@@ -33,7 +33,7 @@ defineProps<{
                     <Check class="size-8" />
                 </div>
                 <h1 class="mt-5 text-2xl font-extrabold sm:text-3xl">تم استلام طلبك</h1>
-                <p class="mx-auto mt-3 max-w-md text-sm leading-7 text-muted-foreground">شكراً لطلبك من سوق فريش. هنجهزه ونوصله لحد البيت.</p>
+                <p class="mx-auto mt-3 max-w-md text-sm leading-7 text-muted-foreground">شكراً لطلبك من أسواق أبو أيمن. هنجهزه ونوصله لحد البيت.</p>
 
                 <dl class="mt-7 space-y-3 rounded-2xl bg-[#faf7ff] p-4 text-right text-sm">
                     <div class="flex justify-between gap-4"><dt class="text-muted-foreground">رقم الطلب</dt><dd class="font-bold">#{{ order.orderNumber }}</dd></div>
