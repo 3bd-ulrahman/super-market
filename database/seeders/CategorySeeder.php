@@ -13,13 +13,22 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            'عروض ومنتجات جديدة' => 'offers',
-            'مشروبات' => 'beverages',
-            'بقالة' => 'grocery',
-            'مخبوزات' => 'bakery',
-            'لحوم ودواجن' => 'meat-poultry',
-            'الألبان والبيض' => 'dairy-eggs',
             'خضار وفاكهة' => 'fruits-vegetables',
+            'ألبان وبيض' => 'dairy-eggs',
+            'مخبوزات' => 'bakery',
+            'بقالة ومشروبات' => 'grocery-beverages',
+            'لحوم ودواجن' => 'meat-poultry',
+            'مجمدات' => 'frozen-foods',
+            'حلويات وسناكس' => 'sweets-snacks',
+            'منظفات' => 'cleaning-supplies',
+            'العناية الشخصية' => 'personal-care',
+            'مستلزمات الأطفال' => 'baby-supplies',
+            'أدوات منزلية' => 'household-tools',
+            'معلبات' => 'canned-foods',
+            'زيوت وسمن' => 'oils-ghee',
+            'توابل' => 'spices',
+            'شاي وقهوة' => 'tea-coffee',
+            'طعام الحيوانات' => 'pet-food',
         ];
 
         foreach ($categories as $name => $slug) {
