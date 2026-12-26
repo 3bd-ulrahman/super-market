@@ -6,15 +6,9 @@ use App\Models\Product;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia;
 
-test('guest cart page renders an empty cart', function (): void {
+test('guest cannot access the cart page', function (): void {
     $this->get(route('cart.index'))
-        ->assertSuccessful()
-        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
-            ->component('Cart')
-            ->has('items', 0)
-            ->where('itemCount', 0)
-            ->where('total', 0)
-        );
+        ->assertRedirect(route('login'));
 });
 
 test('authenticated customer cart includes quantities and totals', function (): void {
