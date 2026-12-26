@@ -118,7 +118,7 @@ function removeItem(item: CartItem): void {
                             <p class="mt-1 text-xs text-muted-foreground">هتدفع كاش لما الطلب يوصلك</p>
                         </div>
 
-                        <button type="button" class="mt-5 h-12 w-full rounded-2xl bg-primary text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90">إتمام الطلب</button>
+                        <Link href="/checkout" class="mt-5 flex h-12 w-full items-center justify-center rounded-2xl bg-primary text-sm font-extrabold text-white shadow-lg shadow-primary/20 transition hover:bg-primary/90">إتمام الطلب</Link>
                         <Link href="/products" class="mt-3 flex justify-center text-xs font-bold text-primary hover:underline">كمّل التسوق</Link>
                     </aside>
 
