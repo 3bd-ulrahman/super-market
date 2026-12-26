@@ -32,7 +32,7 @@ withDefaults(
                 </Link>
 
                 <div class="flex items-center gap-3">
-                    <CartButton :count="cartCount" tone="onPrimary" />
+                    <CartButton :count="cartCount" tone="onPrimary" href="/cart" />
                     <Link
                         href="/login"
                         type="button"
@@ -102,7 +102,7 @@ withDefaults(
                     <User class="size-5" />
                     <span>حسابي</span>
                 </Button>
-                <CartButton :count="cartCount" />
+                <CartButton :count="cartCount" href="/cart" />
             </nav>
         </div>
     </header>
