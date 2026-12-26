@@ -13,12 +13,12 @@ test('login page can be rendered', function (): void {
 
 test('user can login with correct credentials', function (): void {
     $password = 'password';
-    $user = \App\Models\User::factory()->create([
+    $user = User::factory()->create([
         'password' => $password,
     ]);
 
     $response = $this->post(route('login'), [
-        'phone' => fake()->phoneNumber(),
+        'phone' => $user->phone,
         'password' => $password,
     ]);
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { ArrowLeft, Eye, EyeOff, Leaf, LockKeyhole, Mail } from 'lucide-vue-next';
+import { ArrowLeft, Eye, EyeOff, Leaf, LockKeyhole, Phone } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 const showPassword = ref(false);
@@ -68,12 +68,13 @@ const showPassword = ref(false);
 
                 <Form action="/login" method="post" class="flex flex-col gap-5" #default="{ errors, processing }">
                     <div class="flex flex-col gap-2">
-                        <label for="email" class="text-sm font-bold">البريد الإلكتروني</label>
+                        <label for="phone" class="text-sm font-bold">رقم الموبايل</label>
                         <div class="relative">
-                            <Mail class="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted-foreground" />
-                            <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" class="h-13 w-full rounded-2xl border border-border bg-white pr-12 pl-4 text-left text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" dir="ltr" />
+                            <Phone class="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted-foreground" />
+                            <span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-xs font-bold text-muted-foreground" dir="ltr">+20</span>
+                            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010 0000 0000" class="h-13 w-full rounded-2xl border border-border bg-white pr-12 pl-14 text-left text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" dir="ltr" />
                         </div>
-                        <p v-if="errors.email" class="text-xs font-semibold text-destructive">{{ errors.email }}</p>
+                        <p v-if="errors.phone" class="text-xs font-semibold text-destructive">{{ errors.phone }}</p>
                     </div>
 
                     <div class="flex flex-col gap-2">
