@@ -13,84 +13,38 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
-        $products = [
-            [
-                'name' => 'طماطم',
-                'slug' => 'tomato',
-                'barcode' => '6221031000011',
-                'unit' => '١ كجم',
-                'price' => 24.50,
-                'category' => 'fruits-vegetables',
-            ],
-            [
-                'name' => 'لبن كامل الدسم',
-                'slug' => 'full-cream-milk',
-                'barcode' => '6221031000028',
-                'unit' => '١ لتر',
-                'price' => 42.00,
-                'category' => 'dairy-eggs',
-            ],
-            [
-                'name' => 'أرز',
-                'slug' => 'rice',
-                'barcode' => '6221031000035',
-                'unit' => '٢ كجم',
-                'price' => 68.00,
-                'category' => 'grocery',
-            ],
-            [
-                'name' => 'عيش بلدي',
-                'slug' => 'baladi-bread',
-                'barcode' => '6221031000042',
-                'unit' => '٥ أرغفة',
-                'price' => 12.00,
-                'category' => 'bakery',
-            ],
-            [
-                'name' => 'جبنة رومي',
-                'slug' => 'romy-cheese',
-                'barcode' => '6221031000059',
-                'unit' => '١ كجم',
-                'price' => 185.00,
-                'category' => 'dairy-eggs',
-            ],
-            [
-                'name' => 'خيار',
-                'slug' => 'cucumber',
-                'barcode' => '6221031000066',
-                'unit' => '٢٥٠ جم',
-                'price' => 18.00,
-                'category' => 'fruits-vegetables',
-            ],
-            [
-                'name' => 'عصير برتقال',
-                'slug' => 'orange-juice',
-                'barcode' => '6221031000073',
-                'unit' => '١ لتر',
-                'price' => 35.00,
-                'category' => 'beverages',
-            ],
-            [
-                'name' => 'بيض',
-                'slug' => 'eggs',
-                'barcode' => '6221031000080',
-                'unit' => '٣٠ بيضة',
-                'price' => 165.00,
-                'category' => 'dairy-eggs',
-            ],
-        ];
-
         $categoryIds = Category::query()->pluck('id', 'slug');
+        $categorySlugs = [
+            'fruits-vegetables',
+            'dairy-eggs',
+            'bakery',
+            'grocery-beverages',
+            'meat-poultry',
+            'frozen-foods',
+            'sweets-snacks',
+            'cleaning-supplies',
+            'personal-care',
+            'baby-supplies',
+            'household-tools',
+            'canned-foods',
+            'oils-ghee',
+            'spices',
+            'tea-coffee',
+            'pet-food',
+        ];
+        $units = ['١ كجم', '١ لتر', '٥٠٠ جم', 'قطعة'];
 
-        foreach ($products as $product) {
+        foreach (range(1, 100) as $number) {
+            $categorySlug = $categorySlugs[($number - 1) % count($categorySlugs)];
+
             Product::updateOrCreate(
-                ['slug' => $product['slug']],
+                ['slug' => 'product-'.$number],
                 [
-                    'category_id' => $categoryIds[$product['category']],
-                    'name' => $product['name'],
-                    'barcode' => $product['barcode'],
-                    'unit' => $product['unit'],
-                    'price' => $product['price'],
+                    'category_id' => $categoryIds[$categorySlug],
+                    'name' => 'اسم المنتج',
+                    'barcode' => '6221031'.str_pad((string) $number, 6, '0', STR_PAD_LEFT),
+                    'unit' => $units[($number - 1) % count($units)],
+                    'price' => 10 + (($number * 7) % 190),
                     'in_stock' => true,
                 ],
             );
