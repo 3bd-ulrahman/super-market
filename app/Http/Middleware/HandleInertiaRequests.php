@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Cart;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'cartCount' => fn (): int => $request->user()
+                ? (int) (Cart::query()
+                    ->where('user_id', $request->user()->id)
+                    ->withSum('items', 'quantity')
+                    ->value('items_sum_quantity') ?? 0)
+                : 0,
         ];
     }
 }

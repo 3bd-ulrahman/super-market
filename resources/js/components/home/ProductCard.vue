@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 import { Plus } from 'lucide-vue-next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,23 @@ const props = withDefaults(
         compact: false,
     },
 );
+
+const isAdding = ref(false);
+
+function addToCart(): void {
+    isAdding.value = true;
+
+    router.post(
+        '/cart/items',
+        { product_id: props.product.id },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                isAdding.value = false;
+            },
+        },
+    );
+}
 
 const backgrounds = [
     'var(--color-pastel-cream)',
@@ -95,15 +113,19 @@ const badgeLabel = computed(() =>
                 </span>
                 <Button
                     type="button"
+                    :disabled="isAdding"
                     :class="
                         compact
                             ? 'size-9 shrink-0 rounded-full p-0'
                             : 'h-9 shrink-0 px-3 text-xs'
                     "
-                    :aria-label="`أضف ${product.name} إلى السلة`"
+                    :aria-label="`${isAdding ? 'جارٍ الإضافة' : 'أضف'} ${product.name} إلى السلة`"
+                    @click="addToCart"
                 >
                     <Plus class="size-4" />
-                    <span v-if="!compact" class="hidden sm:inline">أضف</span>
+                    <span v-if="!compact" class="hidden sm:inline">
+                        {{ isAdding ? 'جارٍ الإضافة...' : 'أضف' }}
+                    </span>
                 </Button>
             </div>
         </div>
