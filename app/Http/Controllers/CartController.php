@@ -18,12 +18,10 @@ class CartController extends Controller
      */
     public function index(Request $request): Response
     {
-        $cartItems = collect();
-
-        if ($request->user() instanceof User) {
-            $cart = $request->user()->cart()->with('items.product.media')->first();
-            $cartItems = $cart?->items ?? collect();
-        }
+        /** @var User $user */
+        $user = $request->user();
+        $cart = $user->cart()->with('items.product.media')->first();
+        $cartItems = $cart?->items ?? collect();
 
         $items = CartItemResource::collection($cartItems)->resolve($request);
         $subtotal = $cartItems->sum(
