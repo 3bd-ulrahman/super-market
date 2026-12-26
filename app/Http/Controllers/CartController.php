@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\CartItemResource;
 use App\Models\CartItem;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,8 +20,10 @@ class CartController extends Controller
     {
         $cartItems = collect();
 
-        $cart = auth()->user()->cart()->with('items.product.media')->first();
-        $cartItems = $cart?->items ?? collect();
+        if ($request->user() instanceof User) {
+            $cart = $request->user()->cart()->with('items.product.media')->first();
+            $cartItems = $cart?->items ?? collect();
+        }
 
         $items = CartItemResource::collection($cartItems)->resolve($request);
         $subtotal = $cartItems->sum(
@@ -35,6 +38,36 @@ class CartController extends Controller
             'deliveryFee' => $deliveryFee,
             'total' => round($subtotal + $deliveryFee, 2),
         ]);
+    }
+
+    /**
+     * Add an in-stock product to the authenticated customer's cart.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless($request->user() instanceof User, 401);
+
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+        ]);
+
+        $product = Product::query()
+            ->whereKey($validated['product_id'])
+            ->where('in_stock', true)
+            ->firstOrFail();
+        $cart = $request->user()->cart()->firstOrCreate();
+        $cartItem = $cart->items()->where('product_id', $product->id)->first();
+
+        if ($cartItem) {
+            $cartItem->increment('quantity');
+        } else {
+            $cart->items()->create([
+                'product_id' => $product->id,
+                'quantity' => 1,
+            ]);
+        }
+
+        return back();
     }
 
     /**

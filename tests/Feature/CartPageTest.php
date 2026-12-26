@@ -37,3 +37,36 @@ test('authenticated customer cart includes quantities and totals', function (): 
             ->where('total', 135)
         );
 });
+
+test('authenticated customer can add a product to the cart', function (): void {
+    $user = User::factory()->create();
+    $product = Product::factory()->create(['in_stock' => true]);
+
+    $this->actingAs($user)
+        ->from(route('products.index'))
+        ->post(route('cart.items.store'), ['product_id' => $product->id])
+        ->assertRedirect(route('products.index'));
+
+    $this->assertDatabaseHas('cart_items', [
+        'cart_id' => $user->cart->id,
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('products.index'))
+        ->post(route('cart.items.store'), ['product_id' => $product->id]);
+
+    $this->assertDatabaseHas('cart_items', [
+        'cart_id' => $user->cart->id,
+        'product_id' => $product->id,
+        'quantity' => 2,
+    ]);
+});
+
+test('guest is redirected to login when adding a product', function (): void {
+    $product = Product::factory()->create(['in_stock' => true]);
+
+    $this->post(route('cart.items.store'), ['product_id' => $product->id])
+        ->assertRedirect(route('login'));
+});
