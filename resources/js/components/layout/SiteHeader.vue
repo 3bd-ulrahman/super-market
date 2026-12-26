@@ -33,13 +33,14 @@ withDefaults(
 
                 <div class="flex items-center gap-3">
                     <CartButton :count="cartCount" tone="onPrimary" />
-                    <button
+                    <Link
+                        href="/login"
                         type="button"
                         class="rounded-full p-1 text-white transition hover:bg-white/10"
                         aria-label="حسابي"
                     >
                         <User class="size-6" />
-                    </button>
+                    </Link>
                 </div>
             </div>
 
@@ -97,7 +98,7 @@ withDefaults(
                         المنتجات
                     </span>
                 </Button>
-                <Button variant="ghost" class="h-11 rounded-xl">
+                <Button :as="Link" href="/login" variant="ghost" class="h-11 rounded-xl">
                     <User class="size-5" />
                     <span>حسابي</span>
                 </Button>
