@@ -9,8 +9,10 @@ import {
     ShoppingBasket,
     type LucideIcon,
 } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
 import type { Category } from '@/types';
 import { formatNumber } from '@/lib/format';
+import { index as productsIndex } from '@/routes/products';
 
 defineProps<{
     categories: Category[];
@@ -54,10 +56,14 @@ function visualFor(slug: string): { icon: LucideIcon; background: string } {
         </div>
 
         <div class="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-            <button
+            <Link
                 v-for="category in categories"
                 :key="category.id"
-                type="button"
+                :href="
+                    productsIndex.url({
+                        query: { category: category.slug },
+                    })
+                "
                 class="group flex flex-col items-center gap-2 rounded-3xl bg-white/70 p-3 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-lg hover:shadow-primary/5"
             >
                 <span
@@ -83,7 +89,7 @@ function visualFor(slug: string): { icon: LucideIcon; background: string } {
                     class="text-center text-[11px] leading-tight font-semibold text-ink sm:text-sm"
                     >{{ category.name }}</span
                 >
-            </button>
+            </Link>
         </div>
     </section>
 </template>
